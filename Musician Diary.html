@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Musician Diary</title>
+<style>
+:root{--bg:#0f1216;--s1:#161a20;--s2:#1c2128;--ln:#2a313b;--tx:#e4e7ec;--mut:#8b94a3;--ac:#5b8def;--ok:#3fae7c;--bad:#d4605b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--s2);border-radius:4px;padding:7px 12px;font-size:13.5px;transition:background .15s,border-color .15s,color .15s}
+button:hover{background:#242b34;border-color:#3a4350}button:disabled{opacity:.35;cursor:default}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:500}button.pri:hover{background:#4a7ddc}
+button.dng:hover{border-color:var(--bad);color:var(--bad);background:transparent}
+input,textarea{background:var(--bg);border:1px solid var(--ln);border-radius:4px;padding:7px 9px;width:100%;transition:border-color .15s}
+input:focus,textarea:focus{outline:none;border-color:var(--ac)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:24px;padding:0 24px;height:52px;background:var(--s1);border-bottom:1px solid var(--ln)}
+.logo{font-weight:600;letter-spacing:.2px}
+nav{display:flex;gap:4px;margin-left:auto;height:100%}
+nav button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:0 14px;color:var(--mut);height:100%}
+nav button:hover{background:none;color:var(--tx)}nav button.on{color:var(--tx);border-bottom-color:var(--ac)}
+main{max-width:1120px;margin:0 auto;padding:24px}
+section.page{display:none}section.page.on{display:block;animation:in .2s ease}
+@keyframes in{from{opacity:0}}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:6px;padding:18px 20px;margin-bottom:16px}
+h2{margin:0 0 14px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+h3{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:600}
+.top{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.ring{flex:none;padding-right:28px;border-right:1px solid var(--ln)}
+.ring b{display:block;font-size:44px;line-height:1;font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px;flex:1;min-width:240px}
+.chip small{display:block;color:var(--mut);font-size:12px}.chip b{font-size:18px;font-weight:600}
+.bar{height:4px;background:var(--s2);border-radius:2px;overflow:hidden;margin-top:18px}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .35s}
+.add{display:grid;grid-template-columns:1fr 110px auto;gap:8px}
+ul{list-style:none;margin:0;padding:0}
+.st{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:12px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--ln);position:relative;transition:background .2s}
+.st:last-child{border-bottom:0}.st:hover{background:#ffffff05}
+.st.pop{animation:pop .45s}@keyframes pop{30%{background:#3fae7c22}}
+.chk{width:24px;height:24px;border-radius:4px;padding:0;color:transparent;font-size:14px;line-height:1}
+.st.done .chk{background:var(--ok);border-color:var(--ok);color:#06150e;font-weight:700}
+.nm{background:transparent;border-color:transparent}.nm:hover{border-color:var(--ln)}
+.st.done .nm{color:var(--mut);text-decoration:line-through}
+.num{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:12px;white-space:nowrap}.num input{width:64px;padding:5px 6px}
+.mv{display:flex;gap:4px}.mv button{padding:4px 9px}
+.p{position:absolute;left:16px;top:50%;width:5px;height:5px;border-radius:1px;background:var(--ok);pointer-events:none;animation:fly .6s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y));opacity:0}}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:4px;margin-bottom:16px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:var(--s1);padding:7px 16px;color:var(--mut)}.seg button.on{background:var(--s2);color:var(--tx)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal div{aspect-ratio:1.4;border-radius:4px;display:grid;place-items:center;font-size:12.5px;background:var(--s2);color:var(--mut)}
+.cal .h{aspect-ratio:auto;background:none;font-size:11px}
+.cal .l1{background:#5b8def33;color:var(--tx)}.cal .l2{background:#5b8def77;color:var(--tx)}.cal .l3{background:var(--ac);color:#fff;font-weight:600}
+.cal .td{outline:1px solid var(--mut)}.cal div[data-d]{cursor:pointer}.cal .sel{outline:2px solid var(--tx)}
+.cn{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f .w{grid-column:1/-1}.f label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+.rec{background:var(--s2);border:1px solid var(--ln);border-left:3px solid var(--ln);border-radius:4px;padding:12px 14px;margin-bottom:10px}
+.rec.a{border-left-color:var(--ac)}.rec.b{border-left-color:var(--ok)}
+.rec h4{margin:0;font-size:15px;font-weight:600}.rec .meta{color:var(--mut);font-size:12px;margin-bottom:6px}.rec p{margin:6px 0;color:#c4cad4;white-space:pre-wrap}
+audio{width:100%;margin:6px 0;height:40px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slot{background:var(--s2);border:1px solid var(--ln);border-top:3px solid var(--ln);border-radius:4px;padding:12px;min-height:90px}.slot.a{border-top-color:var(--ac)}.slot.b{border-top-color:var(--ok)}
+.empty{color:var(--mut);text-align:center;padding:20px}
+dialog{background:var(--s1);color:var(--tx);border:1px solid var(--ln);border-radius:6px;width:min(440px,92vw)}dialog::backdrop{background:#000a}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--s2);border:1px solid var(--bad);padding:9px 16px;border-radius:4px;opacity:0;transition:.25s;pointer-events:none;z-index:20}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){#recs{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+@media(max-width:620px){header{padding:0 12px;gap:8px}nav button{padding:0 8px;font-size:13px}main{padding:14px 10px}.ring{border-right:0;padding-right:0}.st{grid-template-columns:auto 1fr auto}.st .num,.st .mv{grid-column:2/-1}.add{grid-template-columns:1fr 90px}.add button{grid-column:1/-1}.cmp,.f{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">Musician Diary</div>
+<nav><button data-t="daily" class="on">Ежедневные занятия</button><button data-t="compare">Сравнение</button></nav>
+</header>
+<main>
+<section id="daily" class="page on">
+<div class="seg"><button data-s="today" class="on">Сегодня</button><button data-s="hist">История и статистика</button></div>
+<div id="v-today">
+<div class="card"><div class="top">
+<div class="ring" id="ring"><b id="pct">0%</b></div>
+<div class="chips">
+<div class="chip"><small>Выполнено этапов</small><b id="cDone">0/0</b></div>
+<div class="chip"><small>План по времени</small><b id="cPlan">0</b></div>
+<div class="chip"><small>Фактически</small><b id="cAct">0</b></div>
+<div class="chip"><small>Серия дней</small><b id="cStreak">0</b></div>
+</div></div><div class="bar"><i id="bar"></i></div></div>
+<div class="card"><h2>Новый этап</h2><div class="add"><input id="nName" maxlength="60" placeholder="Например: Гаммы, Этюды, Разбор пьесы"><input id="nMin" type="number" min="1" max="600" value="15" aria-label="Минуты"><button class="pri" id="addBtn">Добавить</button></div></div>
+<div class="card"><div class="cn"><h2 style="margin:0">План на <span id="dayLbl"></span></h2><button class="dng" id="resetBtn">Новый день</button></div><ul id="list"></ul></div>
+</div>
+<div id="v-hist" style="display:none">
+<div class="card"><div class="chips" id="stats"></div></div>
+<div class="card"><div class="cn"><button id="pm">‹</button><h2 id="mLbl" style="margin:0"></h2><button id="nm">›</button></div><div class="cal" id="cal"></div></div>
+<div class="card"><h2 id="dTitle">Выберите день в календаре</h2><div id="dBody" class="empty">Нажмите на день, чтобы увидеть занятия и при необходимости отредактировать.</div></div>
+</div>
+</section>
+
+<section id="compare" class="page">
+<div class="card"><h2>Новая запись</h2>
+<div class="f">
+<div class="w"><label>Аудиофайл</label><input id="rFile" type="file" accept="audio/*"></div>
+<div><label>Название</label><input id="rTitle" maxlength="80" placeholder="Например: Прелюдия до мажор"></div>
+<div><label>Дата записи</label><input id="rDate" type="date"></div>
+<div class="w"><label>Комментарий</label><textarea id="rNote" rows="2" maxlength="600" placeholder="Что получилось, что улучшить"></textarea></div>
+<div class="w"><button class="pri" id="rAdd">Загрузить запись</button></div>
+</div></div>
+<div class="card"><h2>Сравнение двух записей</h2>
+<div class="cmp"><div class="slot a" id="sA"><div class="empty">Выберите запись «A»</div></div><div class="slot b" id="sB"><div class="empty">Выберите запись «B»</div></div></div>
+<div class="row" style="margin-top:12px"><button id="pA">▶ A</button><button id="pB">▶ B</button><button id="sw">⇄ Переключить A/B с этого же места</button><button id="pBoth">▶▶ Вместе</button><button id="stopAll">■ Стоп</button></div></div>
+<div class="card"><h2>Мои записи</h2><div id="recs"></div></div>
+</section>
+</main>
+<dialog id="dlg"><h2>Редактировать запись</h2><div class="f"><div class="w"><label>Название</label><input id="eT" maxlength="80"></div><div class="w"><label>Дата</label><input id="eD" type="date"></div><div class="w"><label>Комментарий</label><textarea id="eN" rows="3" maxlength="600"></textarea></div></div><div class="row" style="margin-top:12px;justify-content:flex-end"><button id="eC">Отмена</button><button class="pri" id="eS">Сохранить</button></div></dialog>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>ds(new Date());
+const fmt=m=>m>=60?Math.floor(m/60)+' ч '+(m%60)+' мин':m+' мин';
+const fd=s=>{const[y,m,d]=s.split('-');return d+'.'+m+'.'+y};
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+/* ---------- state ---------- */
+let S=null;try{S=JSON.parse(localStorage.getItem('md2')||'null')}catch(e){}
+if(!S||!Array.isArray(S.stages))S={stages:[{id:1,name:'Разминка',min:10,done:false,actual:0},{id:2,name:'Гаммы и арпеджио',min:15,done:false,actual:0},{id:3,name:'Этюды',min:20,done:false,actual:0},{id:4,name:'Репертуар',min:25,done:false,actual:0}],history:{},day:today(),carry:{done:0,total:0,planned:0,actual:0},nid:5};
+S.history=S.history||{};S.carry=S.carry||{done:0,total:0,planned:0,actual:0};
+function snap(){const st=S.stages,d=st.filter(x=>x.done),c=S.carry;
+ const e={done:d.length+c.done,total:st.length+c.total,planned:d.reduce((a,x)=>a+x.min,0)+c.planned,actual:st.reduce((a,x)=>a+(x.actual||0),0)+c.actual,names:d.map(x=>x.name)};
+ if(e.done>0||S.history[S.day])S.history[S.day]=e;if(e.done===0&&S.history[S.day]&&!S.history[S.day].done)delete S.history[S.day]}
+function save(){snap();try{localStorage.setItem('md2',JSON.stringify(S))}catch(e){toast('Не удалось сохранить данные')}}
+function rollover(){if(S.day!==today()){snap();S.stages.forEach(x=>{x.done=false;x.actual=0});S.carry={done:0,total:0,planned:0,actual:0};S.day=today();save()}}
+rollover();
+function streak(){let n=0,d=new Date();if(!(S.history[ds(d)]||{}).done)d.setDate(d.getDate()-1);while((S.history[ds(d)]||{}).done>0){n++;d.setDate(d.getDate()-1)}return n}
+function best(){const k=Object.keys(S.history).filter(k=>S.history[k].done>0).sort();let b=0,c=0,p=null;for(const x of k){const t=new Date(x+'T00:00:00');c=p&&Math.round((t-p)/864e5)===1?c+1:1;b=Math.max(b,c);p=t}return b}
+/* ---------- daily ---------- */
+function stats(){const st=S.stages,t=st.length,d=st.filter(x=>x.done).length,p=t?Math.round(d/t*100):0;
+ $('#ring').style.setProperty('--p',p);$('#pct').textContent=p+'%';$('#bar').style.width=p+'%';
+ $('#cDone').textContent=d+'/'+t;$('#cPlan').textContent=fmt(st.reduce((a,x)=>a+x.min,0));$('#cAct').textContent=fmt(st.reduce((a,x)=>a+(x.actual||0),0));$('#cStreak').textContent=streak()}
+function render(){const L=$('#list');$('#dayLbl').textContent=fd(S.day);
+ L.innerHTML=S.stages.length?'':'<div class="empty">Этапов пока нет — добавьте первый выше.</div>';
+ S.stages.forEach((x,i)=>{const li=document.createElement('li');li.className='st'+(x.done?' done':'');li.dataset.id=x.id;
+  li.innerHTML='<button class="chk" data-a="chk" title="Отметить">✓</button><input class="nm" data-a="name" maxlength="60" value="'+esc(x.name)+'"><label class="num">план<input type="number" data-a="min" min="1" max="600" value="'+x.min+'">мин</label><label class="num">факт<input type="number" data-a="act" min="0" max="1000" value="'+(x.actual||0)+'">мин</label><div class="mv"><button data-a="up" '+(i?'':'disabled')+'>↑</button><button data-a="dn" '+(i<S.stages.length-1?'':'disabled')+'>↓</button><button class="dng" data-a="del">✕</button></div>';
+  L.appendChild(li)});stats();histRender()}
+function burst(el){for(let i=0;i<12;i++){const p=document.createElement('span');p.className='p';p.style.setProperty('--x',(Math.random()*160-30)+'px');p.style.setProperty('--y',(Math.random()*70-35)+'px');el.appendChild(p);setTimeout(()=>p.remove(),750)}}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const li=b.closest('li'),id=+li.dataset.id,i=S.stages.findIndex(x=>x.id===id),a=b.dataset.a,s=S.stages[i];
+ if(a==='chk'){s.done=!s.done;save();li.classList.toggle('done',s.done);if(s.done){li.classList.add('pop');burst(li);setTimeout(()=>li.classList.remove('pop'),520)}stats();histRender()}
+ else if(a==='del'){if(confirm('Удалить этап «'+s.name+'»?')){S.stages.splice(i,1);save();render()}}
+ else if(a==='up'&&i>0){[S.stages[i-1],S.stages[i]]=[S.stages[i],S.stages[i-1]];save();render()}
+ else if(a==='dn'&&i<S.stages.length-1){[S.stages[i+1],S.stages[i]]=[S.stages[i],S.stages[i+1]];save();render()}});
+$('#list').addEventListener('change',e=>{const t=e.target,a=t.dataset.a;if(!a)return;const s=S.stages.find(x=>x.id===+t.closest('li').dataset.id);
+ if(a==='name'){const v=t.value.trim();if(!v){toast('Название не может быть пустым');t.value=s.name;return}s.name=v}
+ if(a==='min'){const v=Math.round(+t.value);if(!(v>=1&&v<=600)){toast('Время: от 1 до 600 минут');t.value=s.min;return}s.min=v}
+ if(a==='act'){const v=Math.round(+t.value);if(!(v>=0&&v<=1000)){toast('Факт: от 0 до 1000 минут');t.value=s.actual||0;return}s.actual=v}
+ save();stats();histRender()});
+function addStage(){const n=$('#nName').value.trim(),m=Math.round(+$('#nMin').value);
+ if(!n){toast('Введите название этапа');$('#nName').focus();return}if(!(m>=1&&m<=600)){toast('Время: от 1 до 600 минут');return}
+ S.stages.push({id:S.nid++,name:n,min:m,done:false,actual:0});$('#nName').value='';save();render()}
+$('#addBtn').onclick=addStage;$('#nName').addEventListener('keydown',e=>{if(e.key==='Enter')addStage()});
+$('#resetBtn').onclick=()=>{if(!S.stages.length)return;if(!confirm('Сбросить прогресс и начать новый день? Результат сохранится в истории.'))return;
+ snap();const e=S.history[S.day];S.carry={done:e?e.done:0,total:e?e.total:0,planned:e?e.planned:0,actual:e?e.actual:0};S.stages.forEach(x=>{x.done=false;x.actual=0});save();render();toast('Прогресс сброшен')};
+/* ---------- history ---------- */
+let vm=new Date(),sel=null;vm.setDate(1);
+function histRender(){const H=S.history,k=Object.keys(H).filter(x=>H[x].done>0),tot=k.reduce((a,x)=>a+H[x].done,0),mins=k.reduce((a,x)=>a+(H[x].actual||H[x].planned),0);
+ $('#stats').innerHTML=[['Активных дней',k.length],['Этапов выполнено',tot],['Время занятий',fmt(mins)],['Текущая серия',streak()+' дн.'],['Лучшая серия',best()+' дн.'],['Среднее в день',k.length?fmt(Math.round(mins/k.length)):'0 мин']].map(a=>'<div class="chip"><small>'+a[0]+'</small><b>'+a[1]+'</b></div>').join('');
+ $('#mLbl').textContent=vm.toLocaleString('ru',{month:'long',year:'numeric'});
+ let h=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>'<div class="h">'+x+'</div>').join('');const first=(vm.getDay()+6)%7,dim=new Date(vm.getFullYear(),vm.getMonth()+1,0).getDate();
+ for(let i=0;i<first;i++)h+='<div style="background:none"></div>';
+ for(let d=1;d<=dim;d++){const key=vm.getFullYear()+'-'+pad(vm.getMonth()+1)+'-'+pad(d),e=H[key],p=e&&e.total?e.done/e.total:0,l=!e||!e.done?'':p>=1?'l3':p>=.5?'l2':'l1';
+  h+='<div data-d="'+key+'" class="'+l+(key===today()?' td':'')+(key===sel?' sel':'')+'">'+d+'</div>'}
+ $('#cal').innerHTML=h;dayRender()}
+function dayRender(){const T=$('#dTitle'),B=$('#dBody');if(!sel){return}const e=S.history[sel];T.textContent='День '+fd(sel);
+ if(!e){B.className='empty';B.innerHTML='Занятий в этот день нет.'+(sel!==today()?'<div style="margin-top:10px"><button id="addDay">Добавить запись о занятиях</button></div>':'');const b=$('#addDay');if(b)b.onclick=()=>{S.history[sel]={done:1,total:1,planned:15,actual:0,names:['Занятие']};lsSave();histRender()};return}
+ B.className='';B.innerHTML='<div class="chips"><div class="chip"><small>Этапов</small><b>'+e.done+' из '+e.total+'</b></div><div class="chip"><small>План (выполненные)</small><b>'+fmt(e.planned)+'</b></div><div class="chip"><small>Фактически</small><b>'+fmt(e.actual)+'</b></div></div>'+(e.names&&e.names.length?'<p style="color:var(--mut)">'+e.names.map(esc).join(' · ')+'</p>':'')+(sel!==S.day?'<div class="row"><label class="num">Правка факта, мин <input id="eAct" type="number" min="0" max="2000" value="'+e.actual+'" style="width:90px"></label><button id="eOk">Сохранить</button><button class="dng" id="eDel">Удалить запись дня</button></div>':'<p class="num">Сегодняшний день редактируется на вкладке «Сегодня».</p>');
+ const ok=$('#eOk');if(ok)ok.onclick=()=>{const v=Math.round(+$('#eAct').value);if(!(v>=0&&v<=2000)){toast('Значение от 0 до 2000');return}e.actual=v;lsSave();toast('Сохранено');histRender()};
+ const dl=$('#eDel');if(dl)dl.onclick=()=>{if(confirm('Удалить запись за этот день?')){delete S.history[sel];lsSave();histRender()}}}
+function lsSave(){try{localStorage.setItem('md2',JSON.stringify(S))}catch(e){toast('Не удалось сохранить')}}
+$('#cal').addEventListener('click',e=>{const d=e.target.dataset.d;if(d){sel=d;histRender()}});
+$('#pm').onclick=()=>{vm.setMonth(vm.getMonth()-1);histRender()};$('#nm').onclick=()=>{vm.setMonth(vm.getMonth()+1);histRender()};
+/* ---------- nav ---------- */
+function tab(t){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);if(t==='compare')loadRecs()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));$('#v-today').style.display=b.dataset.s==='today'?'':'none';$('#v-hist').style.display=b.dataset.s==='hist'?'':'none'});
+/* ---------- audio (IndexedDB) ---------- */
+let dbp=null;function DB(){return dbp||(dbp=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('no idb'));const r=indexedDB.open('md-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function st(mode,fn){const d=await DB();return new Promise((res,rej)=>{const t=d.transaction('rec',mode),q=fn(t.objectStore('rec'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+let R=[],U={},A=null,B=null;
+const url=r=>U[r.id]||(U[r.id]=URL.createObjectURL(r.blob));
+async function loadRecs(){try{R=(await st('readonly',s=>s.getAll()))||[]}catch(e){R=[];$('#recs').innerHTML='<div class="empty">Хранилище записей недоступно в этом браузере.</div>';return}
+ R.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);if(!R.find(r=>r.id===A))A=null;if(!R.find(r=>r.id===B))B=null;recRender()}
+function recRender(){const C=$('#recs');C.innerHTML=R.length?'':'<div class="empty">Записей пока нет — загрузите первую выше.</div>';
+ R.forEach(r=>{const d=document.createElement('div');d.className='rec'+(r.id===A?' a':'')+(r.id===B?' b':'');d.dataset.id=r.id;
+  d.innerHTML='<h4>'+esc(r.title)+'</h4><div class="meta">'+fd(r.date)+' · '+esc(r.name||'')+'</div><audio controls preload="metadata" src="'+url(r)+'"></audio>'+(r.note?'<p>'+esc(r.note)+'</p>':'')+'<div class="row"><button data-a="A">'+(r.id===A?'✓ ':'')+'Это A</button><button data-a="B">'+(r.id===B?'✓ ':'')+'Это B</button><button data-a="edit">Изменить</button><button class="dng" data-a="del">Удалить</button></div>';C.appendChild(d)});slots()}
+function slots(){[['A',A,'#sA'],['B',B,'#sB']].forEach(([n,id,sel])=>{const r=R.find(x=>x.id===id),e=$(sel);
+ e.innerHTML=r?'<b>'+n+': '+esc(r.title)+'</b><div class="meta" style="color:var(--mut);font-size:12px">'+fd(r.date)+'</div><audio id="au'+n+'" controls preload="metadata" src="'+url(r)+'"></audio>'+(r.note?'<p style="margin:4px 0;color:#c5c8da;white-space:pre-wrap">'+esc(r.note)+'</p>':''):'<div class="empty">Выберите запись «'+n+'» в списке ниже</div>'})}
+document.addEventListener('play',e=>{if(e.target.tagName!=='AUDIO')return;if(playingBoth)return;document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()})},true);
+let playingBoth=false;const au=n=>$('#au'+n);
+const need=()=>{if(!au('A')||!au('B')){toast('Выберите обе записи: A и B');return false}return true};
+function stopAll(){playingBoth=false;document.querySelectorAll('audio').forEach(a=>a.pause())}
+$('#pA').onclick=()=>{if(!au('A'))return toast('Выберите запись A');stopAll();au('A').play()};
+$('#pB').onclick=()=>{if(!au('B'))return toast('Выберите запись B');stopAll();au('B').play()};
+$('#sw').onclick=()=>{if(!need())return;const a=au('A'),b=au('B'),from=!a.paused?a:!b.paused?b:a,to=from===a?b:a;const t=from.currentTime;stopAll();to.currentTime=Math.min(t,isFinite(to.duration)?to.duration:t);to.play()};
+$('#pBoth').onclick=()=>{if(!need())return;stopAll();playingBoth=true;au('A').currentTime=0;au('B').currentTime=0;au('A').play();au('B').play()};
+$('#stopAll').onclick=stopAll;
+$('#recs').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=+b.closest('.rec').dataset.id,r=R.find(x=>x.id===id),a=b.dataset.a;
+ if(a==='A'){if(B===id)B=null;A=A===id?null:id;stopAll();recRender()}
+ else if(a==='B'){if(A===id)A=null;B=B===id?null:id;stopAll();recRender()}
+ else if(a==='edit'){editId=id;$('#eT').value=r.title;$('#eD').value=r.date;$('#eN').value=r.note||'';$('#dlg').showModal()}
+ else if(a==='del'&&confirm('Удалить запись «'+r.title+'»?')){try{await st('readwrite',s=>s.delete(id));URL.revokeObjectURL(U[id]);delete U[id];await loadRecs()}catch(er){toast('Не удалось удалить')}}});
+let editId=null;$('#eC').onclick=()=>$('#dlg').close();
+$('#eS').onclick=async()=>{const t=$('#eT').value.trim(),d=$('#eD').value;if(!t)return toast('Введите название');if(!d)return toast('Укажите дату');const r=R.find(x=>x.id===editId);if(!r)return;r.title=t;r.date=d;r.note=$('#eN').value.trim();
+ try{await st('readwrite',s=>s.put(r));$('#dlg').close();await loadRecs()}catch(e){toast('Не удалось сохранить')}};
+$('#rDate').value=today();
+$('#rAdd').onclick=async()=>{const f=$('#rFile').files[0],t=$('#rTitle').value.trim(),d=$('#rDate').value;
+ if(!f)return toast('Выберите аудиофайл');if(!(f.type.startsWith('audio/')||/\.(mp3|wav|m4a|ogg|flac|aac|opus|webm)$/i.test(f.name)))return toast('Файл не похож на аудио');
+ if(f.size>150*1024*1024)return toast('Файл больше 150 МБ');if(!t)return toast('Введите название');if(!d)return toast('Укажите дату');
+ try{await st('readwrite',s=>s.add({id:Date.now(),title:t,date:d,note:$('#rNote').value.trim(),name:f.name,blob:f}));
+  $('#rFile').value='';$('#rTitle').value='';$('#rNote').value='';toast('Запись добавлена');await loadRecs()}catch(e){toast('Не удалось сохранить файл (нет места?)')}};
+/* ---------- init ---------- */
+render();const h=location.hash.slice(1);tab(h==='compare'?'compare':'daily');
+</script>
+</body>
+</html>
